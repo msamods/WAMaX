@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Messages - WhatsApp Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/whatsapp.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" type="image/svg+xml">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="profile">
+                    <div class="profile-pic">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h3>Send Messages</h3>
+                        <p>Multi-format messaging</p>
+                    </div>
+                </div>
+                <a href="/" class="btn-icon" title="Back to Dashboard">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="/" class="menu-item">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="login.html" class="menu-item">
+                    <i class="fas fa-qrcode"></i>
+                    <span>QR Login</span>
+                </a>
+                <a href="login-phone.html" class="menu-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <span>Phone Login</span>
+                </a>
+                <a href="#" class="menu-item active">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Send Messages</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-sessions">
+                <div class="session-header">
+                    <h4><i class="fas fa-user-friends"></i> Ready Sessions</h4>
+                    <span class="session-ready" id="ready-sessions-count">0 Ready</span>
+                </div>
+                <div id="sessions-list">
+                    <div class="session-item loading">
+                        <i class="fas fa-spinner fa-spin"></i> Loading...
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="server-status">
+                    <div class="status-indicator disconnected" id="status-indicator"></div>
+                    <span id="connection-status">Connecting...</span>
+                </div>
+                <div class="version">v2.0</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <a href="/" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+
+            <div class="content-header">
+                <h1><i class="fas fa-paper-plane"></i> Send WhatsApp Messages</h1>
+                <p class="subtitle">Send text, images, documents, videos, audio, and AI voice notes</p>
+            </div>
+
+            <div class="send-container">
+                <div class="send-card">
+                    <h2><i class="fas fa-mobile-alt"></i> Compose Message</h2>
+                    <p class="mb-20">Select a session and compose your message</p>
+                    
+                    <div class="session-selector">
+                        <label for="session-select"><i class="fas fa-user-friends"></i> Select Session</label>
+                        <select id="session-select" class="session-select" onchange="updateSessionInfo()">
+                            <option value="">-- Select a WhatsApp session --</option>
+                        </select>
+                        <div class="session-info-display hidden" id="selected-session-info">
+                            <h4><i class="fas fa-info-circle"></i> Selected Session</h4>
+                            <p><strong>Session ID:</strong> <span id="selected-session-id">-</span></p>
+                            <p><strong>Status:</strong> <span id="selected-session-status">-</span></p>
+                            <p><strong>Method:</strong> <span id="selected-session-method">-</span></p>
+                            <p><strong>Connected as:</strong> <span id="selected-session-user">-</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recipient"><i class="fas fa-user"></i> Recipient Phone Number</label>
+                        <input type="tel" id="recipient" class="form-control" 
+                               placeholder="+1234567890" 
+                               pattern="^\+?[1-9]\d{1,14}$">
+                        <small class="text-muted">Use international format with country code (e.g., +1234567890)</small>
+                    </div>
+                    
+                    <div class="message-type-selector">
+                        <div class="type-tab active" data-type="text" onclick="selectMessageType('text')">
+                            <i class="fas fa-font"></i> Text
+                        </div>
+                        <div class="type-tab" data-type="image" onclick="selectMessageType('image')">
+                            <i class="fas fa-image"></i> Image
+                        </div>
+                        <div class="type-tab" data-type="pdf" onclick="selectMessageType('pdf')">
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </div>
+                        <div class="type-tab" data-type="video" onclick="selectMessageType('video')">
+                            <i class="fas fa-video"></i> Video
+                        </div>
+                        <div class="type-tab" data-type="audio" onclick="selectMessageType('audio')">
+                            <i class="fas fa-music"></i> Audio
+                        </div>
+                        <div class="type-tab" data-type="voice" onclick="selectMessageType('voice')">
+                            <i class="fas fa-microphone-alt"></i> Voice Note
+                        </div>
+                    </div>
+                    
+                    <!-- Text Message -->
+                    <div class="message-type-content active" id="text-content">
+                        <div class="form-group">
+                            <label for="message-text"><i class="fas fa-comment"></i> Message Text</label>
+                            <textarea id="message-text" class="form-control" 
+                                      placeholder="Type your message here..." 
+                                      rows="4"></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Image Message -->
+                    <div class="message-type-content" id="image-content">
+                        <div class="form-group">
+                            <label for="image-url"><i class="fas fa-link"></i> Image URL</label>
+                            <input type="url" id="image-url" class="form-control" 
+                                   placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="media-upload">
+                            <div class="upload-area" onclick="triggerFileUpload('image')">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload image or drop file here</p>
+                                <small>Supports: JPG, PNG, GIF, WebP</small>
+                            </div>
+                            <img id="image-preview" class="upload-preview hidden" alt="Image Preview">
+                        </div>
+                        <input type="file" id="image-upload" class="hidden" accept="image/*" onchange="handleImageUpload()">
+                        <div class="form-group">
+                            <label for="image-caption"><i class="fas fa-heading"></i> Caption (Optional)</label>
+                            <input type="text" id="image-caption" class="form-control" 
+                                   placeholder="Add a caption to your image...">
+                        </div>
+                    </div>
+                    
+                    <!-- PDF Message -->
+                    <div class="message-type-content" id="pdf-content">
+                        <div class="form-group">
+                            <label for="pdf-url"><i class="fas fa-link"></i> PDF URL</label>
+                            <input type="url" id="pdf-url" class="form-control" 
+                                   placeholder="https://example.com/document.pdf">
+                        </div>
+                        <div class="media-upload">
+                            <div class="upload-area" onclick="triggerFileUpload('pdf')">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload PDF or drop file here</p>
+                                <small>Supports: PDF files only</small>
+                            </div>
+                        </div>
+                        <input type="file" id="pdf-upload" class="hidden" accept=".pdf" onchange="handlePDFUpload()">
+                        <div class="form-group">
+                            <label for="pdf-filename"><i class="fas fa-file"></i> File Name (Optional)</label>
+                            <input type="text" id="pdf-filename" class="form-control" 
+                                   placeholder="document.pdf">
+                        </div>
+                    </div>
+                    
+                    <!-- Video Message -->
+                    <div class="message-type-content" id="video-content">
+                        <div class="form-group">
+                            <label for="video-url"><i class="fas fa-link"></i> Video URL</label>
+                            <input type="url" id="video-url" class="form-control" 
+                                   placeholder="https://example.com/video.mp4">
+                        </div>
+                        <div class="media-upload">
+                            <div class="upload-area" onclick="triggerFileUpload('video')">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload video or drop file here</p>
+                                <small>Supports: MP4, MOV, AVI</small>
+                            </div>
+                        </div>
+                        <input type="file" id="video-upload" class="hidden" accept="video/*" onchange="handleVideoUpload()">
+                        <div class="form-group">
+                            <label for="video-caption"><i class="fas fa-heading"></i> Caption (Optional)</label>
+                            <input type="text" id="video-caption" class="form-control" 
+                                   placeholder="Add a caption to your video...">
+                        </div>
+                    </div>
+                    
+                    <!-- Audio Message -->
+                    <div class="message-type-content" id="audio-content">
+                        <div class="form-group">
+                            <label for="audio-url"><i class="fas fa-link"></i> Audio URL</label>
+                            <input type="url" id="audio-url" class="form-control" 
+                                   placeholder="https://example.com/audio.mp3">
+                        </div>
+                        <div class="media-upload">
+                            <div class="upload-area" onclick="triggerFileUpload('audio')">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload audio or drop file here</p>
+                                <small>Supports: MP3, WAV, OGG</small>
+                            </div>
+                        </div>
+                        <input type="file" id="audio-upload" class="hidden" accept="audio/*" onchange="handleAudioUpload()">
+                    </div>
+                    
+                    <!-- Voice Note Message -->
+                    <div class="message-type-content" id="voice-content">
+                        <div class="form-group">
+                            <label for="voice-text"><i class="fas fa-comment"></i> Text for Voice Note</label>
+                            <textarea id="voice-text" class="form-control" 
+                                      placeholder="Type text to convert to voice note..." 
+                                      rows="3"></textarea>
+                            <small class="text-muted">AI will convert this text to speech</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-user-circle"></i> Select Voice</label>
+                            <div class="voice-options" id="voice-options">
+                                <!-- Voices will be loaded dynamically -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-tachometer-alt"></i> Speech Speed</label>
+                            <div class="speed-controls">
+                                <div class="speed-label">
+                                    <i class="fas fa-sliders-h"></i>
+                                    <span>Adjust speed:</span>
+                                </div>
+                                <div class="speed-values">
+                                    <div class="speed-value" data-speed="0.75" onclick="selectSpeed(0.75)">Slow</div>
+                                    <div class="speed-value" data-speed="0.85" onclick="selectSpeed(0.85)">Slow+</div>
+                                    <div class="speed-value active" data-speed="1.00" onclick="selectSpeed(1.00)">Normal</div>
+                                    <div class="speed-value" data-speed="1.15" onclick="selectSpeed(1.15)">Fast</div>
+                                    <div class="speed-value" data-speed="1.25" onclick="selectSpeed(1.25)">Fast+</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="tts-preview" id="tts-preview">
+                            <h4><i class="fas fa-headphones"></i> Preview Voice Note</h4>
+                            <p id="preview-text">Your text will appear here...</p>
+                            <div class="preview-audio hidden" id="audio-preview">
+                                <div class="audio-info">
+                                    <i class="fas fa-volume-up"></i>
+                                    <div>
+                                        <strong>AI Generated Voice</strong><br>
+                                        <span id="preview-voice">Coral</span> • <span id="preview-speed">1.00x</span>
+                                    </div>
+                                </div>
+                                <div class="audio-controls">
+                                    <button class="btn-small btn-primary" onclick="playPreview()">
+                                        <i class="fas fa-play"></i> Play
+                                    </button>
+                                    <button class="btn-small btn-secondary" onclick="stopPreview()">
+                                        <i class="fas fa-stop"></i> Stop
+                                    </button>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary btn-block" onclick="generatePreview()">
+                                <i class="fas fa-magic"></i> Generate Preview
+                            </button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="voice-url"><i class="fas fa-link"></i> Or use existing audio URL</label>
+                            <input type="url" id="voice-url" class="form-control" 
+                                   placeholder="https://example.com/voice.mp3 (Optional)">
+                            <small class="text-muted">Leave empty to use AI TTS from text above</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="voice-duration"><i class="fas fa-clock"></i> Duration (seconds, Optional)</label>
+                            <input type="number" id="voice-duration" class="form-control" 
+                                   placeholder="5" min="1" max="60" value="5">
+                        </div>
+                    </div>
+                    
+                    <!-- Message Preview -->
+                    <div class="message-preview">
+                        <div class="preview-header">
+                            <h4><i class="fas fa-eye"></i> Message Preview</h4>
+                            <button class="btn-small btn-secondary" onclick="updatePreview()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="preview-content" id="message-preview-content">
+                            <p>Your message preview will appear here...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="footer-actions">
+                        <button class="btn btn-secondary" onclick="clearForm()">
+                            <i class="fas fa-eraser"></i> Clear
+                        </button>
+                        <button class="btn btn-primary" onclick="sendMessage()" id="send-btn">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p id="loading-text">Loading...</p>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let selectedSession = null;
+        let selectedVoice = 'coral';
+        let selectedSpeed = '1.00';
+        let currentAudio = null;
+        
+        // Available voices from API
+        const voices = [
+            { id: 'nova', name: 'Nova', description: 'Clear and balanced' },
+            { id: 'alloy', name: 'Alloy', description: 'Warm and friendly' },
+            { id: 'ash', name: 'Ash', description: 'Calm and soothing' },
+            { id: 'coral', name: 'Coral', description: 'Bright and energetic' },
+            { id: 'echo', name: 'Echo', description: 'Deep and resonant' },
+            { id: 'fable', name: 'Fable', description: 'Storytelling tone' },
+            { id: 'onyx', name: 'Onyx', description: 'Professional and formal' },
+            { id: 'sage', name: 'Sage', description: 'Wise and gentle' },
+            { id: 'shimmer', name: 'Shimmer', description: 'Playful and cheerful' }
+        ];
+        
+        function initializeSendPage() {
+            loadSessions();
+            loadVoices();
+            updatePreview();
+            
+            // Initialize TTS preview
+            document.getElementById('tts-preview').classList.add('show');
+            document.getElementById('preview-text').textContent = 'Type text above to preview voice note';
+        }
+        
+        function loadSessions() {
+            showLoading('Loading sessions...');
+            fetch('/api/sessions')
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.success) {
+                        const sessionSelect = document.getElementById('session-select');
+                        const sessionsList = document.getElementById('sessions-list');
+                        
+                        // Clear existing options except the first one
+                        while (sessionSelect.options.length > 1) {
+                            sessionSelect.remove(1);
+                        }
+                        
+                        // Clear sessions list
+                        sessionsList.innerHTML = '';
+                        
+                        const readySessions = data.sessions.filter(s => s.status === 'READY');
+                        const otherSessions = data.sessions.filter(s => s.status !== 'READY');
+                        
+                        // Update ready sessions count
+                        document.getElementById('ready-sessions-count').textContent = 
+                            `${readySessions.length} Ready`;
+                        
+                        // Add ready sessions to dropdown first
+                        readySessions.forEach(session => {
+                            const option = document.createElement('option');
+                            option.value = session.sessionId;
+                            option.textContent = `${session.name} (${session.method.toUpperCase()} - READY)`;
+                            sessionSelect.appendChild(option);
+                            
+                            // Add to sidebar list
+                            addSessionToSidebar(session);
+                        });
+                        
+                        // Add other sessions to dropdown
+                        otherSessions.forEach(session => {
+                            const option = document.createElement('option');
+                            option.value = session.sessionId;
+                            option.textContent = `${session.name} (${session.method.toUpperCase()} - ${session.status})`;
+                            option.disabled = true;
+                            sessionSelect.appendChild(option);
+                            
+                            // Add to sidebar list
+                            addSessionToSidebar(session);
+                        });
+                        
+                        if (data.sessions.length === 0) {
+                            sessionsList.innerHTML = `
+                                <div class="session-item empty">
+                                    <i class="fas fa-user-slash"></i>
+                                    <span>No sessions found<br>
+                                    <a href="login.html" style="color: var(--whatsapp-green); text-decoration: underline;">
+                                        Create a session first
+                                    </a></span>
+                                </div>
+                            `;
+                            
+                            sessionSelect.innerHTML = '<option value="">-- No READY sessions available --</option>';
+                        }
+                    } else {
+                        showToast('Failed to load sessions: ' + data.error, 'error');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    showToast('Error loading sessions: ' + error.message, 'error');
+                });
+        }
+        
+        function addSessionToSidebar(session) {
+            const sessionsList = document.getElementById('sessions-list');
+            
+            // Remove loading indicator if present
+            const loadingItem = sessionsList.querySelector('.loading');
+            if (loadingItem) {
+                loadingItem.remove();
+            }
+            
+            const statusColors = {
+                'READY': 'var(--whatsapp-green)',
+                'REGISTERING': 'var(--whatsapp-orange)',
+                'CONNECTING': 'var(--whatsapp-blue)',
+                'QR_GENERATED': 'var(--whatsapp-purple)',
+                'FAILED': 'var(--whatsapp-red)',
+                'LOGGED_OUT': 'var(--whatsapp-text-secondary)',
+                'RECONNECTING': 'var(--whatsapp-orange)'
+            };
+            
+            const statusText = {
+                'READY': 'Ready',
+                'REGISTERING': 'Registering',
+                'CONNECTING': 'Connecting',
+                'QR_GENERATED': 'QR Generated',
+                'FAILED': 'Failed',
+                'LOGGED_OUT': 'Logged Out',
+                'RECONNECTING': 'Reconnecting'
+            };
+            
+            const sessionItem = document.createElement('div');
+            sessionItem.className = 'session-item';
+            sessionItem.onclick = () => {
+                document.getElementById('session-select').value = session.sessionId;
+                updateSessionInfo();
+            };
+            
+            sessionItem.innerHTML = `
+                <div class="session-status" style="background: ${statusColors[session.status] || 'gray'}"></div>
+                <div class="session-info">
+                    <strong>${session.name}</strong>
+                    <small>${session.method.toUpperCase()} • ${statusText[session.status] || session.status}</small>
+                </div>
+                ${session.status === 'READY' ? '<span class="session-ready"><i class="fas fa-check"></i></span>' : ''}
+            `;
+            
+            sessionsList.appendChild(sessionItem);
+        }
+        
+        function loadVoices() {
+            const voiceOptions = document.getElementById('voice-options');
+            voiceOptions.innerHTML = '';
+            
+            voices.forEach(voice => {
+                const voiceOption = document.createElement('div');
+                voiceOption.className = `voice-option ${voice.id === selectedVoice ? 'selected' : ''}`;
+                voiceOption.innerHTML = `
+                    <strong>${voice.name}</strong>
+                    <small>${voice.description}</small>
+                `;
+                voiceOption.onclick = () => selectVoice(voice.id);
+                voiceOptions.appendChild(voiceOption);
+            });
+        }
+        
+        function selectMessageType(type) {
+            // Update tabs
+            document.querySelectorAll('.type-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`.type-tab[data-type="${type}"]`).classList.add('active');
+            
+            // Update content
+            document.querySelectorAll('.message-type-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${type}-content`).classList.add('active');
+            
+            // Update preview
+            updatePreview();
+        }
+        
+        function selectVoice(voiceId) {
+            selectedVoice = voiceId;
+            
+            // Update UI
+            document.querySelectorAll('.voice-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelectorAll('.voice-option').forEach(option => {
+                if (option.querySelector('strong').textContent === 
+                    voices.find(v => v.id === voiceId).name) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            // Update preview if we have text
+            const voiceText = document.getElementById('voice-text').value.trim();
+            if (voiceText) {
+                updatePreview();
+            }
+        }
+        
+        function selectSpeed(speed) {
+            selectedSpeed = speed.toString();
+            
+            // Update UI
+            document.querySelectorAll('.speed-value').forEach(element => {
+                element.classList.remove('active');
+            });
+            document.querySelector(`.speed-value[data-speed="${speed}"]`).classList.add('active');
+            
+            // Update preview if we have text
+            const voiceText = document.getElementById('voice-text').value.trim();
+            if (voiceText) {
+                updatePreview();
+            }
+        }
+        
+        function updateSessionInfo() {
+            const sessionId = document.getElementById('session-select').value;
+            const sessionInfo = document.getElementById('selected-session-info');
+            
+            if (!sessionId) {
+                sessionInfo.classList.add('hidden');
+                selectedSession = null;
+                return;
+            }
+            
+            showLoading('Loading session info...');
+            fetch(`/api/sessions/${sessionId}`)
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.success) {
+                        const session = data.session;
+                        selectedSession = session;
+                        
+                        document.getElementById('selected-session-id').textContent = session.sessionId;
+                        document.getElementById('selected-session-status').textContent = session.status;
+                        document.getElementById('selected-session-method').textContent = session.method;
+                        document.getElementById('selected-session-user').textContent = 
+                            session.mobile || 'Unknown';
+                        
+                        sessionInfo.classList.remove('hidden');
+                        
+                        // Check health
+                        return fetch(`/api/sessions/${sessionId}/health`);
+                    } else {
+                        showToast('Session not found', 'error');
+                        sessionInfo.classList.add('hidden');
+                        selectedSession = null;
+                    }
+                })
+                .then(response => {
+                    if (!response) return;
+                    return response.json();
+                })
+                .then(healthData => {
+                    if (healthData && healthData.success) {
+                        if (healthData.health.user) {
+                            document.getElementById('selected-session-user').textContent = 
+                                healthData.health.user.replace(/@s\.whatsapp\.net$/, '');
+                        }
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    console.error('Error loading session info:', error);
+                });
+        }
+        
+        function updatePreview() {
+            const type = document.querySelector('.type-tab.active').dataset.type;
+            const previewContent = document.getElementById('message-preview-content');
+            
+            let previewHTML = '';
+            
+            switch (type) {
+                case 'text':
+                    const text = document.getElementById('message-text').value.trim();
+                    if (text) {
+                        previewHTML = `
+                            <div class="whatsapp-message">
+                                ${text.replace(/\n/g, '<br>')}
+                            </div>
+                        `;
+                    } else {
+                        previewHTML = '<p><i>Type a message to see preview...</i></p>';
+                    }
+                    break;
+                    
+                case 'image':
+                    const imageUrl = document.getElementById('image-url').value.trim();
+                    const caption = document.getElementById('image-caption').value.trim();
+                    
+                    if (imageUrl) {
+                        previewHTML = `
+                            <div class="whatsapp-media">
+                                <div class="media-preview">
+                                    <i class="fas fa-image"></i>
+                                    <span>Image Preview</span>
+                                </div>
+                                ${caption ? `<div class="media-caption">${caption}</div>` : ''}
+                            </div>
+                        `;
+                    } else {
+                        previewHTML = '<p><i>Enter image URL to see preview...</i></p>';
+                    }
+                    break;
+                    
+                case 'pdf':
+                    const pdfUrl = document.getElementById('pdf-url').value.trim();
+                    const filename = document.getElementById('pdf-filename').value.trim() || 'document.pdf';
+                    
+                    if (pdfUrl) {
+                        previewHTML = `
+                            <div class="whatsapp-document">
+                                <i class="fas fa-file-pdf"></i>
+                                <div class="document-info">
+                                    <strong>${filename}</strong>
+                                    <span>PDF Document • Click to download</span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        previewHTML = '<p><i>Enter PDF URL to see preview...</i></p>';
+                    }
+                    break;
+                    
+                case 'video':
+                    const videoUrl = document.getElementById('video-url').value.trim();
+                    const videoCaption = document.getElementById('video-caption').value.trim();
+                    
+                    if (videoUrl) {
+                        previewHTML = `
+                            <div class="whatsapp-media">
+                                <div class="media-preview">
+                                    <i class="fas fa-video"></i>
+                                    <span>Video Preview</span>
+                                </div>
+                                ${videoCaption ? `<div class="media-caption">${videoCaption}</div>` : ''}
+                            </div>
+                        `;
+                    } else {
+                        previewHTML = '<p><i>Enter video URL to see preview...</i></p>';
+                    }
+                    break;
+                    
+                case 'audio':
+                    const audioUrl = document.getElementById('audio-url').value.trim();
+                    
+                    if (audioUrl) {
+                        previewHTML = `
+                            <div class="whatsapp-media">
+                                <div class="media-preview">
+                                    <i class="fas fa-music"></i>
+                                    <span>Audio File</span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        previewHTML = '<p><i>Enter audio URL to see preview...</i></p>';
+                    }
+                    break;
+                    
+                case 'voice':
+                    const voiceText = document.getElementById('voice-text').value.trim();
+                    const voiceUrl = document.getElementById('voice-url').value.trim();
+                    const voiceName = voices.find(v => v.id === selectedVoice)?.name || 'Coral';
+                    
+                    if (voiceText) {
+                        previewHTML = `
+                            <div class="whatsapp-voice">
+                                <i class="fas fa-microphone-alt"></i>
+                                <div class="voice-info">
+                                    <strong>Voice Note</strong>
+                                    <span>${voiceText.length > 50 ? voiceText.substring(0, 50) + '...' : voiceText}</span>
+                                    <small>AI Voice: ${voiceName} • Speed: ${selectedSpeed}x</small>
+                                </div>
+                                <div class="voice-wave">
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                </div>
+                            </div>
+                        `;
+                    } else if (voiceUrl) {
+                        previewHTML = `
+                            <div class="whatsapp-voice">
+                                <i class="fas fa-microphone-alt"></i>
+                                <div class="voice-info">
+                                    <strong>Voice Note</strong>
+                                    <span>Audio message</span>
+                                    <small>From URL</small>
+                                </div>
+                                <div class="voice-wave">
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        previewHTML = '<p><i>Enter text or URL for voice note preview...</i></p>';
+                    }
+                    break;
+            }
+            
+            previewContent.innerHTML = previewHTML;
+        }
+        
+        function generatePreview() {
+            const voiceText = document.getElementById('voice-text').value.trim();
+            
+            if (!voiceText) {
+                showToast('Please enter text for voice note preview', 'error');
+                return;
+            }
+            
+            if (voiceText.length > 500) {
+                showToast('Text too long for preview (max 500 characters)', 'error');
+                return;
+            }
+            
+            showLoading('Generating voice preview...');
+            
+            fetch('/api/messages/tts/test', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    text: voiceText,
+                    voice: selectedVoice,
+                    speed: selectedSpeed
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showToast('Voice preview generated successfully!', 'success');
+                    
+                    // Update preview UI
+                    document.getElementById('preview-text').textContent = 
+                        voiceText.length > 100 ? voiceText.substring(0, 100) + '...' : voiceText;
+                    document.getElementById('preview-voice').textContent = 
+                        voices.find(v => v.id === selectedVoice)?.name || 'Coral';
+                    document.getElementById('preview-speed').textContent = `${selectedSpeed}x`;
+                    
+                    const audioPreview = document.getElementById('audio-preview');
+                    audioPreview.classList.remove('hidden');
+                    
+                    // Store audio URL for playback
+                    audioPreview.dataset.audioUrl = data.url;
+                    
+                    // Update message preview
+                    updatePreview();
+                } else {
+                    showToast('Failed to generate preview: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showToast('Error: ' + error.message, 'error');
+            });
+        }
+        
+        function playPreview() {
+            const audioPreview = document.getElementById('audio-preview');
+            const audioUrl = audioPreview.dataset.audioUrl;
+            
+            if (!audioUrl) {
+                showToast('No audio preview available', 'error');
+                return;
+            }
+            
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+            }
+            
+            currentAudio = new Audio(audioUrl);
+            currentAudio.play();
+            
+            currentAudio.onended = () => {
+                currentAudio = null;
+            };
+        }
+        
+        function stopPreview() {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+                currentAudio = null;
+            }
+        }
+        
+        function triggerFileUpload(type) {
+            const inputId = `${type}-upload`;
+            document.getElementById(inputId).click();
+        }
+        
+        function handleImageUpload() {
+            const input = document.getElementById('image-upload');
+            const file = input.files[0];
+            
+            if (file) {
+                if (!file.type.startsWith('image/')) {
+                    showToast('Please select an image file', 'error');
+                    return;
+                }
+                
+                if (file.size > 10 * 1024 * 1024) { // 10MB limit
+                    showToast('Image size should be less than 10MB', 'error');
+                    return;
+                }
+                
+                // For demo purposes, we'll just show the filename
+                // In a real app, you would upload to a server
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('image-preview');
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    
+                    // Set the URL field with a dummy URL
+                    document.getElementById('image-url').value = `file://${file.name}`;
+                    showToast(`Image selected: ${file.name}`, 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function handlePDFUpload() {
+            const input = document.getElementById('pdf-upload');
+            const file = input.files[0];
+            
+            if (file) {
+                if (!file.name.toLowerCase().endsWith('.pdf')) {
+                    showToast('Please select a PDF file', 'error');
+                    return;
+                }
+                
+                if (file.size > 20 * 1024 * 1024) { // 20MB limit
+                    showToast('PDF size should be less than 20MB', 'error');
+                    return;
+                }
+                
+                document.getElementById('pdf-filename').value = file.name;
+                document.getElementById('pdf-url').value = `file://${file.name}`;
+                showToast(`PDF selected: ${file.name}`, 'success');
+            }
+        }
+        
+        function handleVideoUpload() {
+            const input = document.getElementById('video-upload');
+            const file = input.files[0];
+            
+            if (file) {
+                if (!file.type.startsWith('video/')) {
+                    showToast('Please select a video file', 'error');
+                    return;
+                }
+                
+                if (file.size > 50 * 1024 * 1024) { // 50MB limit
+                    showToast('Video size should be less than 50MB', 'error');
+                    return;
+                }
+                
+                document.getElementById('video-url').value = `file://${file.name}`;
+                showToast(`Video selected: ${file.name}`, 'success');
+            }
+        }
+        
+        function handleAudioUpload() {
+            const input = document.getElementById('audio-upload');
+            const file = input.files[0];
+            
+            if (file) {
+                if (!file.type.startsWith('audio/')) {
+                    showToast('Please select an audio file', 'error');
+                    return;
+                }
+                
+                if (file.size > 10 * 1024 * 1024) { // 10MB limit
+                    showToast('Audio size should be less than 10MB', 'error');
+                    return;
+                }
+                
+                document.getElementById('audio-url').value = `file://${file.name}`;
+                showToast(`Audio selected: ${file.name}`, 'success');
+            }
+        }
+        
+        function sendMessage() {
+            // Validate session
+            if (!selectedSession) {
+                showToast('Please select a WhatsApp session', 'error');
+                return;
+            }
+            
+            if (selectedSession.status !== 'READY') {
+                showToast('Selected session is not READY. Please use a connected session.', 'error');
+                return;
+            }
+            
+            // Validate recipient
+            const recipient = document.getElementById('recipient').value.trim();
+            if (!recipient) {
+                showToast('Please enter recipient phone number', 'error');
+                return;
+            }
+            
+            if (!/^\+?[1-9]\d{1,14}$/.test(recipient.replace(/\D/g, ''))) {
+                showToast('Please enter a valid phone number', 'error');
+                return;
+            }
+            
+            // Get message type and data
+            const type = document.querySelector('.type-tab.active').dataset.type;
+            let messageData = {
+                sessionId: selectedSession.sessionId,
+                to: recipient.replace(/\D/g, ''),
+                type: type
+            };
+            
+            // Validate type-specific data
+            switch (type) {
+                case 'text':
+                    const text = document.getElementById('message-text').value.trim();
+                    if (!text) {
+                        showToast('Please enter message text', 'error');
+                        return;
+                    }
+                    messageData.text = text;
+                    break;
+                    
+                case 'image':
+                    const imageUrl = document.getElementById('image-url').value.trim();
+                    if (!imageUrl) {
+                        showToast('Please enter image URL', 'error');
+                        return;
+                    }
+                    messageData.url = imageUrl;
+                    messageData.caption = document.getElementById('image-caption').value.trim();
+                    break;
+                    
+                case 'pdf':
+                    const pdfUrl = document.getElementById('pdf-url').value.trim();
+                    if (!pdfUrl) {
+                        showToast('Please enter PDF URL', 'error');
+                        return;
+                    }
+                    messageData.url = pdfUrl;
+                    messageData.fileName = document.getElementById('pdf-filename').value.trim() || 'document.pdf';
+                    break;
+                    
+                case 'video':
+                    const videoUrl = document.getElementById('video-url').value.trim();
+                    if (!videoUrl) {
+                        showToast('Please enter video URL', 'error');
+                        return;
+                    }
+                    messageData.url = videoUrl;
+                    messageData.caption = document.getElementById('video-caption').value.trim();
+                    break;
+                    
+                case 'audio':
+                    const audioUrl = document.getElementById('audio-url').value.trim();
+                    if (!audioUrl) {
+                        showToast('Please enter audio URL', 'error');
+                        return;
+                    }
+                    messageData.url = audioUrl;
+                    break;
+                    
+                case 'voice':
+                    const voiceText = document.getElementById('voice-text').value.trim();
+                    const voiceUrl = document.getElementById('voice-url').value.trim();
+                    
+                    if (!voiceText && !voiceUrl) {
+                        showToast('Please enter text or URL for voice note', 'error');
+                        return;
+                    }
+                    
+                    if (voiceText) {
+                        messageData.text = voiceText;
+                        messageData.voice = selectedVoice;
+                        messageData.speed = selectedSpeed;
+                    }
+                    if (voiceUrl) {
+                        messageData.url = voiceUrl;
+                    }
+                    messageData.duration = parseInt(document.getElementById('voice-duration').value) || 5;
+                    break;
+            }
+            
+            // Send the message
+            const sendBtn = document.getElementById('send-btn');
+            sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            sendBtn.disabled = true;
+            
+            showLoading(`Sending ${type} message...`);
+            
+            fetch('/api/messages/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(messageData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+                sendBtn.disabled = false;
+                
+                if (data.success) {
+                    showToast(`✅ ${type.charAt(0).toUpperCase() + type.slice(1)} message sent successfully!`, 'success');
+                    
+                    // Clear form for next message (keep session and recipient)
+                    if (type === 'text') document.getElementById('message-text').value = '';
+                    if (type === 'image') {
+                        document.getElementById('image-url').value = '';
+                        document.getElementById('image-caption').value = '';
+                        document.getElementById('image-preview').classList.add('hidden');
+                    }
+                    if (type === 'pdf') {
+                        document.getElementById('pdf-url').value = '';
+                        document.getElementById('pdf-filename').value = '';
+                    }
+                    if (type === 'video') {
+                        document.getElementById('video-url').value = '';
+                        document.getElementById('video-caption').value = '';
+                    }
+                    if (type === 'audio') {
+                        document.getElementById('audio-url').value = '';
+                    }
+                    if (type === 'voice') {
+                        document.getElementById('voice-text').value = '';
+                        document.getElementById('voice-url').value = '';
+                        document.getElementById('audio-preview').classList.add('hidden');
+                    }
+                    
+                    updatePreview();
+                } else {
+                    showToast(`Failed to send message: ${data.error}`, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+                sendBtn.disabled = false;
+                showToast(`Error: ${error.message}`, 'error');
+            });
+        }
+        
+        function clearForm() {
+            if (confirm('Clear all form fields?')) {
+                // Clear all input fields
+                document.getElementById('recipient').value = '';
+                document.getElementById('message-text').value = '';
+                document.getElementById('image-url').value = '';
+                document.getElementById('image-caption').value = '';
+                document.getElementById('image-preview').classList.add('hidden');
+                document.getElementById('pdf-url').value = '';
+                document.getElementById('pdf-filename').value = '';
+                document.getElementById('video-url').value = '';
+                document.getElementById('video-caption').value = '';
+                document.getElementById('audio-url').value = '';
+                document.getElementById('voice-text').value = '';
+                document.getElementById('voice-url').value = '';
+                document.getElementById('voice-duration').value = '5';
+                document.getElementById('audio-preview').classList.add('hidden');
+                
+                // Reset to text tab
+                selectMessageType('text');
+                
+                // Update preview
+                updatePreview();
+                
+                showToast('Form cleared', 'info');
+            }
+        }
+        
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'exclamation-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div>
+                    <p>${message}</p>
+                </div>
+                <button class="btn-icon" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+        
+        function showLoading(text = 'Loading...') {
+            const overlay = document.getElementById('loading-overlay');
+            const loadingText = document.getElementById('loading-text');
+            loadingText.textContent = text;
+            overlay.classList.remove('hidden');
+        }
+        
+        function hideLoading() {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.add('hidden');
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSendPage();
+            
+            // Add real-time updates for form fields
+            const formElements = [
+                'message-text', 'image-url', 'image-caption', 'pdf-url', 'pdf-filename',
+                'video-url', 'video-caption', 'audio-url', 'voice-text', 'voice-url'
+            ];
+            
+            formElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', updatePreview);
+                    element.addEventListener('change', updatePreview);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

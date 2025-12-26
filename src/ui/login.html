@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp QR Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/whatsapp.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" type="image/svg+xml">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="profile">
+                    <div class="profile-pic">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h3>QR Login</h3>
+                        <p>Scan WhatsApp QR Code</p>
+                    </div>
+                </div>
+                <a href="/" class="btn-icon" title="Back to Dashboard">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="/" class="menu-item">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item active">
+                    <i class="fas fa-qrcode"></i>
+                    <span>QR Login</span>
+                </a>
+                <a href="login-phone.html" class="menu-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <span>Phone Login</span>
+                </a>
+                <a href="send.html" class="menu-item">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Send Messages</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-sessions">
+                <div class="session-header">
+                    <h4><i class="fas fa-user-friends"></i> Active Sessions</h4>
+                    <span class="session-ready" id="active-sessions-count">0 Ready</span>
+                </div>
+                <div id="sessions-list">
+                    <div class="session-item loading">
+                        <i class="fas fa-spinner fa-spin"></i> Loading...
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="server-status">
+                    <div class="status-indicator disconnected" id="status-indicator"></div>
+                    <span id="connection-status">Connecting...</span>
+                </div>
+                <div class="version">v2.0</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <a href="/" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+
+            <div class="content-header">
+                <h1><i class="fas fa-qrcode"></i> WhatsApp QR Login</h1>
+                <p class="subtitle">Scan QR code using your WhatsApp mobile app to create a new session</p>
+            </div>
+
+            <div class="qr-container">
+                <div class="qr-card text-center">
+                    <h2><i class="fas fa-mobile-alt"></i> Scan QR Code</h2>
+                    <p class="mb-20">Use WhatsApp on your phone to scan this QR code</p>
+                    
+                    <div class="qr-display">
+                        <img id="qr-code" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDMwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjMwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmZmYiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+TG9hZGluZyBRUiBjb2RlLi4uPC90ZXh0Pjwvc3ZnPg==" alt="QR Code">
+                    </div>
+                    
+                    <div class="connection-status">
+                        <div class="status-dot connecting" id="qr-status-dot"></div>
+                        <span id="qr-status-text">Waiting for QR code...</span>
+                    </div>
+                    
+                    <div class="session-info-display hidden" id="session-info">
+                        <h4><i class="fas fa-info-circle"></i> Session Information</h4>
+                        <p><strong>Session ID:</strong> <span id="session-id-display">Loading...</span></p>
+                        <p><strong>Status:</strong> <span id="session-status">REGISTERING</span></p>
+                        <p><strong>Created:</strong> <span id="session-created">Just now</span></p>
+                    </div>
+                    
+                    <div class="qr-instructions">
+                        <h3><i class="fas fa-info-circle"></i> How to Scan QR Code</h3>
+                        <ol>
+                            <li>Open WhatsApp on your phone</li>
+                            <li>Tap <strong>Settings</strong> → <strong>Linked Devices</strong></li>
+                            <li>Tap <strong>Link a Device</strong></li>
+                            <li>Point your phone at this QR code to scan</li>
+                            <li>Wait for connection confirmation</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="footer-actions">
+                        <button class="btn btn-secondary" onclick="refreshQR()">
+                            <i class="fas fa-sync-alt"></i> Refresh QR
+                        </button>
+                        <button class="btn btn-primary" onclick="checkConnection()">
+                            <i class="fas fa-plug"></i> Check Connection
+                        </button>
+                        <button class="btn btn-danger" onclick="cancelLogin()">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p id="loading-text">Loading...</p>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let currentSessionId = null;
+        let qrGenerated = false;
+        
+        // Get session ID from URL or create new one
+        function getSessionId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const sessionId = urlParams.get('session');
+            
+            if (sessionId) {
+                return sessionId;
+            }
+            
+            // If no session ID in URL, create a new session
+            showLoading('Creating new session...');
+            fetch('/api/sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: 'QR Login Session',
+                    method: 'qr'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    // Redirect to this page with the new session ID
+                    window.location.href = `login.html?session=${data.session.sessionId}`;
+                } else {
+                    showToast('Failed to create session: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showToast('Error: ' + error.message, 'error');
+            });
+            
+            return null;
+        }
+        
+        function initializeQRLogin() {
+            const sessionId = getSessionId();
+            if (!sessionId) return;
+            
+            currentSessionId = sessionId;
+            
+            // Display session info
+            document.getElementById('session-id-display').textContent = sessionId;
+            document.getElementById('session-info').classList.remove('hidden');
+            
+            // Update status text
+            document.getElementById('qr-status-text').textContent = 'Generating QR code...';
+            
+            // Listen for QR code events
+            if (window.socket && window.socket.connected) {
+                // Listen for QR code
+                window.socket.on(`qr:${sessionId}`, (qr) => {
+                    document.getElementById('qr-code').src = qr;
+                    document.getElementById('qr-status-text').textContent = 'QR code generated! Scan with WhatsApp';
+                    document.getElementById('qr-status-dot').className = 'status-dot connecting';
+                    document.getElementById('session-status').textContent = 'QR_GENERATED';
+                    qrGenerated = true;
+                    showToast('QR code generated successfully!', 'success');
+                });
+                
+                // Listen for connection updates
+                window.socket.on(`connection:${sessionId}`, (update) => {
+                    if (update.connection === 'open') {
+                        document.getElementById('qr-status-text').textContent = '✅ Connected to WhatsApp!';
+                        document.getElementById('qr-status-dot').className = 'status-dot connected';
+                        document.getElementById('session-status').textContent = 'READY';
+                        showToast('Successfully connected to WhatsApp!', 'success');
+                        
+                        // Redirect to dashboard after 3 seconds
+                        setTimeout(() => {
+                            showToast('Redirecting to dashboard...', 'info');
+                            setTimeout(() => {
+                                window.location.href = '/';
+                            }, 1000);
+                        }, 3000);
+                    }
+                });
+                
+                // Request sessions list
+                window.socket.emit('get_sessions');
+            }
+            
+            // Check if QR is already generated
+            checkQRStatus(sessionId);
+        }
+        
+        function checkQRStatus(sessionId) {
+            fetch(`/api/sessions/${sessionId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const session = data.session;
+                        document.getElementById('session-status').textContent = session.status;
+                        document.getElementById('session-created').textContent = 
+                            new Date(session.createdAt).toLocaleString();
+                        
+                        if (session.status === 'READY') {
+                            document.getElementById('qr-status-text').textContent = '✅ Already connected!';
+                            document.getElementById('qr-status-dot').className = 'status-dot connected';
+                            showToast('Session is already connected to WhatsApp', 'success');
+                            
+                            setTimeout(() => {
+                                window.location.href = '/';
+                            }, 2000);
+                        } else if (session.status === 'QR_GENERATED' && !qrGenerated) {
+                            // QR was generated but we missed the socket event
+                            document.getElementById('qr-status-text').textContent = 'QR code available';
+                            document.getElementById('qr-status-dot').className = 'status-dot connecting';
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking session status:', error);
+                });
+        }
+        
+        function refreshQR() {
+            if (!currentSessionId) return;
+            
+            showLoading('Refreshing QR code...');
+            fetch(`/api/sessions/${currentSessionId}/relogin`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showToast('QR refresh initiated. New QR will appear shortly.', 'info');
+                    document.getElementById('qr-status-text').textContent = 'Generating new QR code...';
+                    document.getElementById('qr-status-dot').className = 'status-dot connecting';
+                    document.getElementById('session-status').textContent = 'REGISTERING';
+                    qrGenerated = false;
+                } else {
+                    showToast('Failed to refresh QR: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showToast('Error: ' + error.message, 'error');
+            });
+        }
+        
+        function checkConnection() {
+            if (!currentSessionId) return;
+            
+            showLoading('Checking connection...');
+            fetch(`/api/sessions/${currentSessionId}/health`)
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.success) {
+                        const isHealthy = data.health.healthy;
+                        const status = data.health.status;
+                        
+                        if (isHealthy) {
+                            showToast('✅ Connection is healthy and ready!', 'success');
+                            document.getElementById('qr-status-text').textContent = 'Connected and ready';
+                            document.getElementById('qr-status-dot').className = 'status-dot connected';
+                            document.getElementById('session-status').textContent = 'READY';
+                            
+                            setTimeout(() => {
+                                window.location.href = '/';
+                            }, 2000);
+                        } else {
+                            showToast(`Connection status: ${status}. Please scan QR code.`, 'warning');
+                            document.getElementById('qr-status-text').textContent = `Status: ${status}`;
+                            document.getElementById('qr-status-dot').className = 'status-dot connecting';
+                        }
+                    } else {
+                        showToast('Failed to check connection: ' + data.error, 'error');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    showToast('Error: ' + error.message, 'error');
+                });
+        }
+        
+        function cancelLogin() {
+            if (confirm('Are you sure you want to cancel this login session?')) {
+                if (currentSessionId) {
+                    showLoading('Cancelling session...');
+                    fetch(`/api/sessions/${currentSessionId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        hideLoading();
+                        if (data.success) {
+                            showToast('Session cancelled successfully', 'info');
+                            setTimeout(() => {
+                                window.location.href = '/';
+                            }, 1000);
+                        } else {
+                            showToast('Failed to cancel session: ' + data.error, 'error');
+                        }
+                    })
+                    .catch(error => {
+                        hideLoading();
+                        showToast('Error: ' + error.message, 'error');
+                    });
+                } else {
+                    window.location.href = '/';
+                }
+            }
+        }
+        
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'exclamation-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div>
+                    <p>${message}</p>
+                </div>
+                <button class="btn-icon" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+        
+        function showLoading(text = 'Loading...') {
+            const overlay = document.getElementById('loading-overlay');
+            const loadingText = document.getElementById('loading-text');
+            loadingText.textContent = text;
+            overlay.classList.remove('hidden');
+        }
+        
+        function hideLoading() {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.add('hidden');
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Wait for socket connection
+            if (window.socket) {
+                window.socket.on('connect', () => {
+                    initializeQRLogin();
+                });
+                
+                if (window.socket.connected) {
+                    initializeQRLogin();
+                }
+            } else {
+                initializeQRLogin();
+            }
+        });
+    </script>
+</body>
+</html>

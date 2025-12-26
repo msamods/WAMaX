@@ -1,0 +1,26 @@
+{
+  "name": "wywkcstmmsngr",
+  "version": "1.0.0",
+  "description": "WhatsApp Web Style Session Manager with AI TTS",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "dotenv": "^16.3.1",
+    "@whiskeysockets/baileys": "^6.4.0",
+    "axios": "^1.6.2",
+    "qrcode": "^1.5.3",
+    "mime-types": "^2.1.35",
+    "cors": "^2.8.5",
+    "form-data": "^4.0.0",
+    "pino": "^8.17.1",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

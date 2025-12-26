@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Phone Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/whatsapp.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" type="image/svg+xml">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="profile">
+                    <div class="profile-pic">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h3>Phone Login</h3>
+                        <p>Pair with Phone Number</p>
+                    </div>
+                </div>
+                <a href="/" class="btn-icon" title="Back to Dashboard">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="/" class="menu-item">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="login.html" class="menu-item">
+                    <i class="fas fa-qrcode"></i>
+                    <span>QR Login</span>
+                </a>
+                <a href="#" class="menu-item active">
+                    <i class="fas fa-phone-alt"></i>
+                    <span>Phone Login</span>
+                </a>
+                <a href="send.html" class="menu-item">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Send Messages</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-sessions">
+                <div class="session-header">
+                    <h4><i class="fas fa-user-friends"></i> Active Sessions</h4>
+                    <span class="session-ready" id="active-sessions-count">0 Ready</span>
+                </div>
+                <div id="sessions-list">
+                    <div class="session-item loading">
+                        <i class="fas fa-spinner fa-spin"></i> Loading...
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="server-status">
+                    <div class="status-indicator disconnected" id="status-indicator"></div>
+                    <span id="connection-status">Connecting...</span>
+                </div>
+                <div class="version">v2.0</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <a href="/" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+
+            <div class="content-header">
+                <h1><i class="fas fa-phone-alt"></i> WhatsApp Phone Login</h1>
+                <p class="subtitle">Link your WhatsApp account using a pairing code</p>
+            </div>
+
+            <div class="phone-login-container">
+                <div class="phone-card">
+                    <h2><i class="fas fa-mobile-alt"></i> Enter Phone Number</h2>
+                    <p class="mb-20">Enter your phone number to receive a pairing code</p>
+                    
+                    <div class="form-group">
+                        <label for="phone-number"><i class="fas fa-phone"></i> Phone Number</label>
+                        <input type="tel" id="phone-number" class="form-control" 
+                               placeholder="+1234567890" 
+                               pattern="^\+?[1-9]\d{1,14}$">
+                        <small class="text-muted">Use international format with country code (e.g., +1234567890)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="session-name"><i class="fas fa-heading"></i> Session Name (Optional)</label>
+                        <input type="text" id="session-name" class="form-control" 
+                               placeholder="My WhatsApp Session" 
+                               value="Phone Login Session">
+                    </div>
+                    
+                    <div class="pairing-code-display hidden" id="pairing-code-display">
+                        <h3><i class="fas fa-key"></i> Pairing Code</h3>
+                        <p>Enter this code in your WhatsApp mobile app:</p>
+                        <div class="pairing-code" id="pairing-code">---- --</div>
+                        <p class="mb-0"><i class="fas fa-clock"></i> This code will expire in 2 minutes</p>
+                    </div>
+                    
+                    <div class="session-info-display hidden" id="session-info">
+                        <h4><i class="fas fa-info-circle"></i> Session Information</h4>
+                        <p><strong>Session ID:</strong> <span id="session-id-display">Loading...</span></p>
+                        <p><strong>Status:</strong> <span id="session-status">REGISTERING</span></p>
+                        <p><strong>Phone Number:</strong> <span id="session-phone">Not set</span></p>
+                        <p><strong>Created:</strong> <span id="session-created">Just now</span></p>
+                    </div>
+                    
+                    <div class="connection-status hidden" id="connection-status-display">
+                        <div class="status-dot connecting" id="phone-status-dot"></div>
+                        <span id="phone-status-text">Waiting for pairing code...</span>
+                    </div>
+                    
+                    <div class="code-instructions">
+                        <h3><i class="fas fa-info-circle"></i> How to Use Pairing Code</h3>
+                        <ol>
+                            <li>Open WhatsApp on your phone</li>
+                            <li>Tap <strong>Settings</strong> → <strong>Linked Devices</strong></li>
+                            <li>Tap <strong>Link a Device</strong></li>
+                            <li>Select <strong>Link with Phone Number</strong> instead of QR</li>
+                            <li>Enter the pairing code shown above</li>
+                            <li>Wait for connection confirmation</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="footer-actions">
+                        <button class="btn btn-secondary" onclick="cancelLogin()">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button class="btn btn-primary" onclick="requestPairingCode()" id="request-btn">
+                            <i class="fas fa-key"></i> Get Pairing Code
+                        </button>
+                        <button class="btn btn-info hidden" onclick="checkConnection()" id="check-btn">
+                            <i class="fas fa-plug"></i> Check Connection
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p id="loading-text">Loading...</p>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let currentSessionId = null;
+        let pairingCodeRequested = false;
+        
+        // Get session ID from URL or create new one
+        function getOrCreateSession() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const sessionId = urlParams.get('session');
+            
+            if (sessionId) {
+                // Load existing session
+                loadExistingSession(sessionId);
+                return;
+            }
+            
+            // Check if we have phone number in URL
+            const phone = urlParams.get('phone');
+            const name = urlParams.get('name') || 'Phone Login Session';
+            
+            // We'll create session when user requests pairing code
+            document.getElementById('session-name').value = name;
+            if (phone) {
+                document.getElementById('phone-number').value = phone;
+            }
+        }
+        
+        function loadExistingSession(sessionId) {
+            currentSessionId = sessionId;
+            showLoading('Loading session...');
+            
+            fetch(`/api/sessions/${sessionId}`)
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.success) {
+                        const session = data.session;
+                        displaySessionInfo(session);
+                        
+                        if (session.status === 'READY') {
+                            // Session is already ready
+                            document.getElementById('phone-status-text').textContent = '✅ Already connected!';
+                            document.getElementById('phone-status-dot').className = 'status-dot connected';
+                            document.getElementById('session-status').textContent = 'READY';
+                            document.getElementById('check-btn').classList.remove('hidden');
+                            
+                            showToast('Session is already connected to WhatsApp', 'success');
+                            setTimeout(() => {
+                                window.location.href = '/';
+                            }, 2000);
+                        } else if (session.method === 'phone') {
+                            // Show phone number and prepare for pairing
+                            document.getElementById('phone-number').value = session.mobile;
+                            document.getElementById('session-name').value = session.name;
+                            document.getElementById('request-btn').disabled = false;
+                            document.getElementById('session-info').classList.remove('hidden');
+                        }
+                    } else {
+                        showToast('Session not found: ' + data.error, 'error');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    showToast('Error loading session: ' + error.message, 'error');
+                });
+        }
+        
+        function displaySessionInfo(session) {
+            document.getElementById('session-id-display').textContent = session.sessionId;
+            document.getElementById('session-status').textContent = session.status;
+            document.getElementById('session-phone').textContent = session.mobile || 'Not set';
+            document.getElementById('session-created').textContent = 
+                new Date(session.createdAt).toLocaleString();
+            document.getElementById('session-info').classList.remove('hidden');
+            document.getElementById('connection-status-display').classList.remove('hidden');
+        }
+        
+        function requestPairingCode() {
+            const phoneNumber = document.getElementById('phone-number').value.trim();
+            const sessionName = document.getElementById('session-name').value.trim();
+            
+            if (!phoneNumber) {
+                showToast('Please enter a phone number', 'error');
+                return;
+            }
+            
+            if (!/^\+?[1-9]\d{1,14}$/.test(phoneNumber)) {
+                showToast('Please enter a valid phone number', 'error');
+                return;
+            }
+            
+            if (!sessionName) {
+                showToast('Please enter a session name', 'error');
+                return;
+            }
+            
+            const requestBtn = document.getElementById('request-btn');
+            requestBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Requesting...';
+            requestBtn.disabled = true;
+            
+            showLoading('Requesting pairing code...');
+            
+            // Create or get session
+            if (!currentSessionId) {
+                // Create new session
+                fetch('/api/sessions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: sessionName,
+                        method: 'phone',
+                        mobile: phoneNumber
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        currentSessionId = data.session.sessionId;
+                        displaySessionInfo(data.session);
+                        listenForPairingCode();
+                        
+                        // Update URL without reloading
+                        const newUrl = new URL(window.location);
+                        newUrl.searchParams.set('session', currentSessionId);
+                        window.history.replaceState({}, '', newUrl);
+                        
+                        showToast('Session created! Waiting for pairing code...', 'success');
+                        
+                        // The pairing code will come via socket.io
+                        // For now, simulate waiting
+                        document.getElementById('phone-status-text').textContent = 'Requesting pairing code...';
+                        document.getElementById('phone-status-dot').className = 'status-dot connecting';
+                        
+                        // Since we don't have actual pairing code implementation in this version,
+                        // we'll show a message
+                        setTimeout(() => {
+                            hideLoading();
+                            showToast('Pairing code feature requires additional setup. Use QR login instead.', 'warning');
+                            requestBtn.innerHTML = '<i class="fas fa-key"></i> Get Pairing Code';
+                            requestBtn.disabled = false;
+                        }, 3000);
+                        
+                    } else {
+                        hideLoading();
+                        showToast('Failed to create session: ' + data.error, 'error');
+                        requestBtn.innerHTML = '<i class="fas fa-key"></i> Get Pairing Code';
+                        requestBtn.disabled = false;
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    showToast('Error: ' + error.message, 'error');
+                    requestBtn.innerHTML = '<i class="fas fa-key"></i> Get Pairing Code';
+                    requestBtn.disabled = false;
+                });
+            } else {
+                // Use existing session
+                listenForPairingCode();
+                hideLoading();
+                showToast('Session ready. Waiting for pairing code...', 'info');
+                requestBtn.innerHTML = '<i class="fas fa-key"></i> Get Pairing Code';
+                requestBtn.disabled = false;
+            }
+        }
+        
+        function listenForPairingCode() {
+            if (!currentSessionId || !window.socket) return;
+            
+            // Listen for pairing code (if implemented)
+            window.socket.on(`pairing:${currentSessionId}`, (code) => {
+                document.getElementById('pairing-code').textContent = code;
+                document.getElementById('pairing-code-display').classList.add('show');
+                document.getElementById('phone-status-text').textContent = 'Pairing code generated!';
+                document.getElementById('check-btn').classList.remove('hidden');
+                pairingCodeRequested = true;
+                showToast('Pairing code generated! Enter it in WhatsApp.', 'success');
+            });
+            
+            // Listen for connection updates
+            window.socket.on(`connection:${currentSessionId}`, (update) => {
+                if (update.connection === 'open') {
+                    document.getElementById('phone-status-text').textContent = '✅ Connected to WhatsApp!';
+                    document.getElementById('phone-status-dot').className = 'status-dot connected';
+                    document.getElementById('session-status').textContent = 'READY';
+                    showToast('Successfully connected to WhatsApp!', 'success');
+                    
+                    setTimeout(() => {
+                        showToast('Redirecting to dashboard...', 'info');
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 1000);
+                    }, 3000);
+                }
+            });
+        }
+        
+        function checkConnection() {
+            if (!currentSessionId) return;
+            
+            showLoading('Checking connection...');
+            fetch(`/api/sessions/${currentSessionId}/health`)
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.success) {
+                        const isHealthy = data.health.healthy;
+                        const status = data.health.status;
+                        
+                        if (isHealthy) {
+                            showToast('✅ Connection is healthy and ready!', 'success');
+                            document.getElementById('phone-status-text').textContent = 'Connected and ready';
+                            document.getElementById('phone-status-dot').className = 'status-dot connected';
+                            document.getElementById('session-status').textContent = 'READY';
+                            
+                            setTimeout(() => {
+                                window.location.href = '/';
+                            }, 2000);
+                        } else {
+                            showToast(`Connection status: ${status}`, 'warning');
+                            document.getElementById('phone-status-text').textContent = `Status: ${status}`;
+                        }
+                    } else {
+                        showToast('Failed to check connection: ' + data.error, 'error');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    showToast('Error: ' + error.message, 'error');
+                });
+        }
+        
+        function cancelLogin() {
+            if (currentSessionId) {
+                if (confirm('Are you sure you want to cancel this login session?')) {
+                    showLoading('Cancelling session...');
+                    fetch(`/api/sessions/${currentSessionId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        hideLoading();
+                        if (data.success) {
+                            showToast('Session cancelled successfully', 'info');
+                            setTimeout(() => {
+                                window.location.href = '/';
+                            }, 1000);
+                        } else {
+                            showToast('Failed to cancel session: ' + data.error, 'error');
+                        }
+                    })
+                    .catch(error => {
+                        hideLoading();
+                        showToast('Error: ' + error.message, 'error');
+                    });
+                }
+            } else {
+                window.location.href = '/';
+            }
+        }
+        
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'exclamation-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div>
+                    <p>${message}</p>
+                </div>
+                <button class="btn-icon" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+        
+        function showLoading(text = 'Loading...') {
+            const overlay = document.getElementById('loading-overlay');
+            const loadingText = document.getElementById('loading-text');
+            loadingText.textContent = text;
+            overlay.classList.remove('hidden');
+        }
+        
+        function hideLoading() {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.add('hidden');
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            getOrCreateSession();
+            
+            // Initialize socket listeners
+            if (window.socket) {
+                window.socket.on('connect', () => {
+                    if (currentSessionId) {
+                        listenForPairingCode();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
